@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics & Nuclear Medicine Quiz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+        :root {
+            --primary: #673ab7;
+            --bg-color: #fdfbf0; /* Creamy yellow-white */
+            --card-bg: #ffffff;
+            --correct: #e6f4ea;
+            --correct-border: #1e8e3e;
+            --incorrect: #fce8e6;
+            --incorrect-border: #d93025;
+            --text-main: #202124;
+            --text-muted: #5f6368;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Particles Background */
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            bottom: -10px;
+            width: 8px;
+            height: 8px;
+            background-color: rgba(103, 58, 183, 0.15);
+            border-radius: 50%;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-100vh) scale(1.5); opacity: 0; }
+        }
+
+        /* Form Layout */
+        .form-container {
+            max-width: 760px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-header {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            border-top: 10px solid var(--primary);
+            padding: 30px 24px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .form-header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2rem;
+            color: var(--text-main);
+        }
+
+        .form-header p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .question-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .question-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .option:hover {
+            background-color: #f8f9fa;
+        }
+
+        .option.correct {
+            background-color: var(--correct);
+            border-color: var(--correct-border);
+            color: var(--correct-border);
+            pointer-events: none;
+        }
+
+        .option.incorrect {
+            background-color: var(--incorrect);
+            border-color: var(--incorrect-border);
+            color: var(--incorrect-border);
+            pointer-events: none;
+        }
+
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .radio-circle {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #757575;
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .option.correct .radio-circle {
+            border-color: var(--correct-border);
+            background-color: var(--correct-border);
+        }
+
+        .option.incorrect .radio-circle {
+            border-color: var(--incorrect-border);
+            background-color: var(--incorrect-border);
+        }
+
+        .radio-circle::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: white;
+            display: none;
+        }
+
+        .option.correct .radio-circle::after, 
+        .option.incorrect .radio-circle::after {
+            display: block;
+        }
+
+        /* Floating Emojis */
+        .floating-emoji {
+            position: fixed;
+            font-size: 3rem;
+            pointer-events: none;
+            animation: popAndFade 1s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            z-index: 1000;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes popAndFade {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            20% { transform: translate(-50%, -80%) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -150%) scale(1); opacity: 0; }
+        }
+
+        /* Mobile adjustments */
+        @media (max-width: 600px) {
+            .form-container { margin: 20px auto; padding: 0 10px; }
+            .form-header h1 { font-size: 1.5rem; }
+            .question-title { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="particles-container" id="particles"></div>
+
+    <div class="form-container" id="quiz-container">
+        <div class="form-header">
+            <h1>Physics & Nuclear Medicine</h1>
+            <p>🪿</p>
+        </div>
+        </div>
+
+    <script>
+        // Data extraction based on user prompt (Stripped Arabic, verified correct indices)
+        const quizData = [
+            { q: "What does ionizing radiation, such as X-rays, do to atoms?", options: ["Causes atoms to move faster", "Breaks bonds without causing harm", "Removes electrons from atoms, potentially causing biological damage", "Converts atoms into different elements"], answer: 2 },
+            { q: "What characteristics of X-rays allows them to penetrate various materials, including human tissues?", options: ["Their high temperature", "Their high frequency and energy", "Their ability to reflect", "Their low wavelength"], answer: 1 },
+            { q: "What happens when electrons collide with the anode in the X-ray tube?", options: ["The electrons are absorbed by the anode", "X-rays are produced", "The anode is heated up", "The electrons are reflected back towards the cathode"], answer: 1 },
+            { q: "What does the vacuum inside the X-ray tube prevent?", options: ["The electrons from overheating molecules", "The collision of moving electrons with air molecules", "The protection of the environment from radiation", "The loss of energy in the anode"], answer: 1 },
+            { q: "What is the primary outcome when electrons interact with the anode?", options: ["More than 99% of the electron energy is converted into heat", "All the energy is converted into X-rays", "The energy is stored in the anode", "The energy is emitted as visible light"], answer: 0 },
+            { q: "Which factor plays a crucial role in determining the production of Bremsstrahlung X-rays?", options: ["The speed of the electron", "The atomic number", "The amount of current in the X-ray tube", "The type of radiation used"], answer: 1 },
+            { q: "Which of the following factors does not influence the energy of characteristic X-rays?", options: ["Atomic number of the element", "Binding energies of the involved electrons", "The energy of the incoming electron", "The number of neutrons in the nucleus"], answer: 3 },
+            { q: "In the photoelectric effect, what happens to the X-ray photon?", options: ["It is scattered in a different direction", "It is completely absorbed by the atom", "It passes through the atom without any interaction", "It is reflected off the atom"], answer: 1 },
+            { q: "What happens to the photoelectron after it is ejected in the photoelectric effect?", options: ["It escapes the patient's body", "It penetrates through all the tissues", "It travels through surrounding tissues but does not exit the body", "It becomes part of the X-ray beam"], answer: 2 },
+            { q: "What is the result of coherent scatter on the X-ray photon?", options: ["The photon is absorbed by the atom", "The photon is scattered in a different direction without any energy change", "The photon undergoes a frequency shift", "The photon is transmitted through the matter"], answer: 1 },
+            { q: "Which of the following is true when using higher tube voltages?", options: ["X-ray photons with higher energy will be produced", "The image contrast increases", "The photon energy decreases", "There is less penetration through denser tissues"], answer: 0 },
+            { q: "Which equation describes the attenuation of X-ray intensity?", options: ["I = I₀ e^{-μx}", "I = I₀ e^{-μx} (Repeated)", "I = I₀ e^{μx}", "I = I₀ e^{μx} (Repeated)"], answer: 0 },
+            { q: "What happens to the X-ray beam after it passes through a thicker tissue?", options: ["The intensity of the X-ray beam increases", "The intensity of the X-ray beam remains unchanged", "The intensity of the X-ray beam decreases due to more photon interactions", "The X-ray photons become more concentrated"], answer: 2 },
+            { q: "What can happen to cells that are affected by X-rays?", options: ["They remain unaffected", "They may be damaged or killed", "They grow at an accelerated rate", "They regenerate without any harm"], answer: 1 },
+            { q: "What can X-rays do when they penetrate different tissues?", options: ["They only affect the surface tissues", "They deposit their energy deep inside the body cells", "They change the chemical composition of the tissues", "They only affect the skin cells"], answer: 1 },
+            { q: "What is the primary purpose of a CT scan?", options: ["To analyze the blood pressure in arteries", "To obtain detailed images of the body's internal organs and tissues", "To measure the metabolic activity in tissues", "To monitor the heart's electrical activity"], answer: 1 },
+            { q: "What type of radiation does fluoroscopy use?", options: ["Magnetic fields", "Gamma rays", "X-rays", "Radio waves"], answer: 2 },
+            { q: "What is fluoroscopy?", options: ["A type of MRI scan that produces cross-sectional images", "An imaging technique that uses X-rays to produce real-time moving images of the internal structures", "A method for measuring blood pressure in arteries", "A type of ultrasound imaging used for monitoring heart rhythms"], answer: 1 },
+            { q: "Which of the following describes the image produced by plain radiography?", options: ["A 3D image of the body's internal structures", "A 2D image showing density differences between tissues", "A color image showing real-time movement", "A high-resolution image with detailed soft tissues"], answer: 1 },
+            { q: "What is the characteristic wavelength range of X-rays?", options: ["Long wavelengths, like radio waves", "Very short wavelengths", "Medium wavelengths, like visible light", "Very long wavelengths, like microwaves"], answer: 1 },
+            { q: "What is the function of the anode in an X-ray tube?", options: ["It absorbs X-rays and prevents them from leaking", "It emits electrons through thermionic emission", "It receives high-speed electrons to produce X-rays", "It helps in the cooling of the X-ray tube"], answer: 2 },
+            { q: "What is the main byproduct of electron energy during X-ray production?", options: ["X-ray photons", "Light", "Heat", "Sound"], answer: 2 },
+            { q: "What happens during coherent scatter?", options: ["The X-ray photon is absorbed completely by the atom", "The X-ray photon interacts with an inner shell electron", "The X-ray photon interacts with an outer shell electron, and no ionization occurs", "The X-ray photon is transmitted through the body without interaction"], answer: 2 },
+            { q: "Which of the following particles has the highest penetrating power?", options: ["Alpha particles", "Beta particles", "Gamma rays", "Neutrons"], answer: 2 },
+            { q: "An isotope is defined as:", options: ["An atom with equal protons and electrons", "An atom with different numbers of protons", "A nucleus with different numbers of neutrons but same protons", "A charged particle"], answer: 2 },
+            { q: "If an element has a high n/p ratio, which decay is most likely?", options: ["Proton emission", "Positron emission", "Neutron emission or Neutron disintegration", "Electron capture"], answer: 2 },
+            { q: "What is the energy of each photon produced in positron annihilation?", options: ["256 keV", "1022 keV", "511 keV", "1 MeV"], answer: 2 },
+            { q: "The decay constant (λ) and half-life (T₁/₂) relationship is:", options: ["T₁/₂ = λ", "T₁/₂ = 1/λ", "T₁/₂ = 1", "T₁/₂ = 0.693 / λ"], answer: 3 },
+            { q: "The SI unit of radioactivity is:", options: ["Curie", "Joule", "Becquerel", "Sievert"], answer: 2 },
+            { q: "Which instrument is inefficient for detecting gamma rays?", options: ["Scintillator detector", "Geiger-Muller counter", "Gamma camera", "Solid-state detector"], answer: 1 },
+            { q: "Which detector is used widely in nuclear medicine?", options: ["Scintillator detector", "Geiger-Muller counter", "Gamma camera", "Solid-state detector"], answer: 2 },
+            { q: "In thyroid uptake test, a hyperthyroid patient will have an uptake value:", options: ["< 10%", "10-40%", "> 40%", "0%"], answer: 2 },
+            { q: "Which radionuclide is widely used for imaging and has a 6-hour half-life?", options: ["I-131", "Tc-99m", "Mo-99", "I-123"], answer: 1 },
+            { q: "Which of the following radionuclides is a positron emitter?", options: ["I-131", "F-18", "Tc-99m", "Mo-99"], answer: 1 },
+            { q: "What is the radiation emitted during electron capture?", options: ["X-rays", "Positron particles", "γ-rays", "All other selections"], answer: 3 },
+            { q: "Which interaction of X-ray is highly dependent on the atomic number of the material?", options: ["Compton Scatter", "Photoelectric effect", "Transmission", "Refraction"], answer: 1 },
+            { q: "In which interaction does an X-ray photon transfer part of its energy to an electron, causing the electron to be ejected and the photon to be scattered?", options: ["Coherent Scattering", "Compton Scattering", "Photoelectric effect", "Reflection interaction"], answer: 1 },
+            { q: "In diagnostic radiology, what is the result of Compton scattering?", options: ["Complete absorption of the X-ray photon", "Production of a photoelectron", "Scattering of the X-ray photon", "Non-ionization of an atom by ejecting an inner shell electron"], answer: 2 },
+            { q: "What determines the degree of X-ray attenuation in tissue?", options: ["The color of the tissue", "The density of the tissue", "The temperature of the tissue", "The atomic number and the density of the tissue"], answer: 3 },
+            { q: "What is the reason for using contrast agents in radiographic imaging?", options: ["To reduce patient exposure to X-ray", "To highlight the attenuation differences between different tissues", "To increase the image brightness", "To decrease the attenuation of X-ray in bone"], answer: 1 },
+            { q: "When imaging the chest, why does lung tissue appear darker on an X-ray compared to the ribs?", options: ["Lung tissue has a higher atomic number", "Lung tissue has lower density and more air content", "The ribs are positioned closer to the X-ray source", "The X-ray beam is focused more on the lungs"], answer: 1 },
+            { q: "What is the mechanism by which X-ray images are formed?", options: ["Reflection of X-rays from tissues", "Absorption and differential attenuation of X-rays by tissues", "Scattering of X-rays by tissues", "Refraction of X-rays by tissues"], answer: 1 },
+            { q: "What is the advantage of fluoroscopy?", options: ["Lower radiation dose", "Produces real-time image of moving structures", "Reduced need for contrast agents", "Higher radiation dose"], answer: 1 },
+            { q: "Isotopes refer to:", options: ["Nuclei of a given element with different numbers of neutrons", "Nuclei of a given element with different numbers of protons", "Nuclei of a given element with different numbers of electrons", "None of other selections"], answer: 0 },
+            { q: "Radioactivity of an element depends on:", options: ["Its nucleus only", "Its atom and their nucleus", "Number of electrons only", "Number of protons only"], answer: 0 },
+            { q: "In the process of electron capture, the following radiation is given:", options: ["X-rays", "Positron (e⁺) particle", "γ-rays", "All other selections"], answer: 3 },
+            { q: "Annihilation is the process when the positron combines with electron to give two photons in different directions, each photon has energy:", options: ["30 keV", "100 keV", "511 keV", "1.022 MeV"], answer: 2 },
+            { q: "According to the characteristics of radionuclides (energy and type of radiation), they are divided into:", options: ["Diagnosis and therapy", "Research and diagnosis", "Research and therapy", "Research, diagnosis and therapy"], answer: 3 },
+            { q: "One commonly used radionuclide in medicine is _ with T½ = 6 hrs, which is a daughter of ⁹⁹Mo (T½ = 2.5 days).", options: ["⁹⁹ᵐTc", "¹³¹I", "¹²³I", "None of other selections"], answer: 0 },
+            { q: "The radionuclides which are used for diagnosis have:", options: ["Very penetrating and low energies", "Long penetrating depth and short physical half-life", "Short penetrating depth and short physical half-life", "None of other selections"], answer: 1 },
+            { q: "If the number of radioactive atoms of Potassium-40 (⁴⁰K) is 1.5 × 10²² and the decay constant (λ) is 6.7 × 10⁻¹⁷ sec⁻¹, then the activity will be:", options: ["340.5 × 10¹⁵ beta rays per second", "1.005 × 10⁶ beta rays per second", "1.5 × 10⁶ beta rays per second", "None of other selections"], answer: 1 }
+        ];
+
+        // Web Audio API for interactive sounds
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+
+        function playSound(isCorrect) {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            if (isCorrect) {
+                // Happy "Ding"
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start(audioCtx.currentTime);
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else {
+                // Sad "Buzz"
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start(audioCtx.currentTime);
+                osc.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        // Emoji System
+        const correctEmojis = ['🎉', '✨', '🔥', '✅', '🥳', '👏', '💯', '🌟', '🏆'];
+        const incorrectEmojis = ['❌', '🥲', '💔', '🤔', '😅', '📉', '👀'];
+
+        function showEmoji(e, isCorrect) {
+            const emojiEl = document.createElement('div');
+            emojiEl.className = 'floating-emoji';
+            const arr = isCorrect ? correctEmojis : incorrectEmojis;
+            const emoji = arr[Math.floor(Math.random() * arr.length)];
+            
+            emojiEl.innerText = emoji;
+            
+            // Handle touch events or mouse events
+            let clientX = e.clientX || (e.touches && e.touches[0].clientX);
+            let clientY = e.clientY || (e.touches && e.touches[0].clientY);
+            
+            if(!clientX || !clientY) {
+                 clientX = window.innerWidth / 2;
+                 clientY = window.innerHeight / 2;
+            }
+
+            emojiEl.style.left = clientX + 'px';
+            emojiEl.style.top = clientY + 'px';
+            
+            document.body.appendChild(emojiEl);
+            
+            setTimeout(() => {
+                emojiEl.remove();
+            }, 1000);
+        }
+
+        // Render Quiz
+        const container = document.getElementById('quiz-container');
+
+        quizData.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+
+            const title = document.createElement('div');
+            title.className = 'question-title';
+            title.innerText = `${index + 1}. ${item.q}`;
+            card.appendChild(title);
+
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = 'options-container';
+
+            item.options.forEach((optText, optIndex) => {
+                const option = document.createElement('div');
+                option.className = 'option';
+                
+                const radio = document.createElement('div');
+                radio.className = 'radio-circle';
+                
+                const text = document.createTextNode(optText);
+                
+                option.appendChild(radio);
+                option.appendChild(text);
+
+                // Click Handler
+                option.addEventListener('click', function(e) {
+                    // Prevent multiple answers
+                    if (optionsContainer.classList.contains('answered')) return;
+                    optionsContainer.classList.add('answered');
+
+                    const isCorrect = (optIndex === item.answer);
+
+                    // Disable all options
+                    const allOptions = optionsContainer.querySelectorAll('.option');
+                    allOptions.forEach((o, i) => {
+                        if (i === item.answer) {
+                            o.classList.add('correct'); // Always highlight the correct answer
+                        } else if (i === optIndex && !isCorrect) {
+                            o.classList.add('incorrect'); // Highlight incorrect choice
+                        } else {
+                            o.classList.add('disabled');
+                        }
+                    });
+
+                    playSound(isCorrect);
+                    showEmoji(e, isCorrect);
+                });
+
+                optionsContainer.appendChild(option);
+            });
+
+            card.appendChild(optionsContainer);
+            container.appendChild(card);
+        });
+
+        // Background Particles
+        function initParticles() {
+            const partContainer = document.getElementById('particles');
+            const numParticles = 40;
+            
+            for (let i = 0; i < numParticles; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Randomize properties
+                const size = Math.random() * 10 + 5;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particle.style.animationDelay = (Math.random() * 10) + 's';
+                
+                partContainer.appendChild(particle);
+            }
+        }
+
+        initParticles();
+
+    </script>
+</body>
+</html>
+
